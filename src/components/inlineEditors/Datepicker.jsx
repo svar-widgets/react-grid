@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Calendar, Dropdown } from '@svar-ui/react-core';
 import './Datepicker.css';
 
 export default function Datepicker({ editor, onAction, onSave, onApply, onCancel }) {
-  const [value] = useState(() => editor.value || new Date());
+  const value = useMemo(() => editor.value || new Date(), [editor.value]);
   const { template, cell, dropdown = {} } = editor?.config || {};
   const dropdownOptions = useMemo(() => ({
     trackScroll: true,

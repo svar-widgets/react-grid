@@ -1,3 +1,15 @@
+## 2.7.7
+
+### Fixes
+
+- Grid rows jump during vertical scroll
+- Error in Toolbar when the "paste-row" button is checked before the api is ready
+- The store uses its own copy of lib-dom, so its hotkeys are not shared with other SVAR widgets
+- Optional `columns` prop of Grid is required in the type definitions
+- `rowStyle` and `cellStyle` handlers are typed with `any` row
+- `sort-rows` requires `key` and does not accept comparators returning any number in the type definitions
+- `update-cell` value is limited to string, number or Date in the type definitions
+
 ## 2.7.6
 
 ### Fixes

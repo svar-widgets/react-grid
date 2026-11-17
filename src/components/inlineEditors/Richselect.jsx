@@ -18,11 +18,11 @@ export default function Richselect(props) {
     [dropdown],
   );
 
-  const [data] = useState(
-    editor.options.find((opt) => opt.id === editor.value),
+  const data = useMemo(
+    () => editor.options.find((opt) => opt.id === editor.value),
+    [editor],
   );
-  const [value] = useState(editor.value);
-  const [options] = useState(editor.options);
+  const { value, options } = editor;
 
   const index = useMemo(
     () => options.findIndex((a) => a.id === value),

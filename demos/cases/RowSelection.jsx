@@ -14,7 +14,7 @@ export default function RowSelection() {
   ];
 
   const apiRef = useRef(null);
-  const [s, setS] = useState(0);
+  const [s, setS] = useState([]);
   const updateSelected = useCallback(() => {
     return setS(apiRef.current.getState().selectedRows);
   }, []);

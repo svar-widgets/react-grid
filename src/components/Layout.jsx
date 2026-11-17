@@ -10,6 +10,7 @@ import storeContext from '../context';
 import { onresize } from '../helpers/actions/onresize';
 import { reorder as drag, getOffset } from '../helpers/actions/reorder';
 import { resetAutoScroll, tryAutoScroll } from '../helpers/actions/dragscroll';
+import { resize as resizeRowAction } from '../helpers/actions/resize';
 import { clickOutside, locate, setID, locateID, getID } from '@svar-ui/lib-dom';
 import { hotkeys, defaultHotkeys } from '@svar-ui/grid-store';
 import { scrollTo } from '@svar-ui/grid-store';
@@ -21,6 +22,26 @@ import Overlay from './Overlay.jsx';
 import Editor from './inlineEditors/Editor.jsx';
 import Print from './print/Print.jsx';
 import './Layout.css';
+
+// row resize grip: applies the resize action to its own node
+function RowGrip({ config }) {
+  const gripRef = useRef(null);
+  useEffect(() => {
+    const node = gripRef.current;
+    if (!node) return;
+    const action = resizeRowAction(node, config);
+    return () => action?.destroy?.();
+  }, [config]);
+
+  return (
+    <div
+      ref={gripRef}
+      className="wx-4VuBwK2D wx-grip"
+      role="presentation"
+      aria-label="Resize row"
+    ></div>
+  );
+}
 
 function Layout(props) {
   const {
@@ -39,6 +60,7 @@ function Layout(props) {
     clientHeight,
     responsiveLevel,
     hotkeys: hotkeysConfig,
+    resizeRow,
   } = props;
 
   const api = useContext(storeContext);
@@ -726,6 +748,36 @@ function Layout(props) {
     [globalWidth, clientWidth, hasVScroll, SCROLLSIZE],
   );
 
+  // row resize: mutable start values (plain vars in Svelte) kept in refs
+  const rowResizeRef = useRef({ start: 0, id: null });
+  const defaultRowHeightRef = useRef(defaultRowHeight);
+  defaultRowHeightRef.current = defaultRowHeight;
+
+  const resizeRowConfig = useMemo(() => {
+    function handleResizeRow(dy, inProgress) {
+      const { start, id } = rowResizeRef.current;
+      api.exec('resize-row', {
+        id,
+        height: Math.max(1, start + dy),
+        inProgress,
+      });
+    }
+
+    return {
+      down: (node) => {
+        const rowId = locateID(node);
+        const row = api.getRow(rowId);
+        rowResizeRef.current = {
+          start: row.rowHeight ?? defaultRowHeightRef.current,
+          id: row.id,
+        };
+      },
+      move: ({ dy }) => handleResizeRow(dy, true),
+      up: ({ dy }) => handleResizeRow(dy, false),
+      target: 'row',
+    };
+  }, [api]);
+
   const dataElRef = useRef(null);
   function adjustHeight() {
     Promise.resolve().then(() => {
@@ -981,7 +1033,6 @@ function Layout(props) {
                               column={column}
                               columnStyle={columnStyle}
                               cellStyle={cellStyle}
-                              reorder={reorder}
                               focusable={
                                 focus?.row === row.id &&
                                 focus?.column === column.id
@@ -990,6 +1041,7 @@ function Layout(props) {
                           );
                         }
                       })}
+                      {resizeRow ? <RowGrip config={resizeRowConfig} /> : null}
                     </div>
                   );
                 })}

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useCallback, useRef, useContext } from 'react';
-import storeContext from '../context';
+import storeContext, { columnMenu as columnMenuContext } from '../context';
 import { useStore } from '@svar-ui/lib-react';
 import { resize } from '../helpers/actions/resize';
 import { getCssName, getStyle } from '../helpers/columnWidth';
 import Filter from './inlineFilters/Filter.jsx';
-import { setID } from '@svar-ui/lib-dom';
+import { setID, locateID } from '@svar-ui/lib-dom';
+import { isColumnMenuIcon } from '@svar-ui/grid-store';
 import './HeaderCell.css';
 
 export default function HeaderCell(props) {
@@ -26,6 +27,15 @@ export default function HeaderCell(props) {
   const api = useContext(storeContext);
   const sortMarksValue = useStore(api, 'sortMarks');
   const scrollLeftValue = useStore(api, 'scrollLeft');
+
+  const columnMenuStore = useContext(columnMenuContext);
+
+  const showColumnIcon = useMemo(
+    () =>
+      !!columnMenuStore &&
+      isColumnMenuIcon(columnMenuStore.menuColumns, column.id),
+    [columnMenuStore, column.id],
+  );
 
   const sortMark = useMemo(() => {
     return sortMarksValue ? sortMarksValue[column.id] : undefined;
@@ -53,19 +63,25 @@ export default function HeaderCell(props) {
     [api, cell.id],
   );
 
-  const move = useCallback((dx) => resizeColumn(dx, true), [resizeColumn]);
-  const up = useCallback((dx) => resizeColumn(dx, false), [resizeColumn]);
+  const move = useCallback(({ dx }) => resizeColumn(dx, true), [resizeColumn]);
+  const up = useCallback(({ dx }) => resizeColumn(dx, false), [resizeColumn]);
 
   const sort = useCallback(
     (ev) => {
-      if (!column.sort || cell.filter) return;
+      const columnMenuId =
+        showColumnIcon && locateID(ev.target, 'data-column-id');
+      if (!column.sort || cell.filter || columnMenuId) return;
       let order = sortMark?.order;
       if (order) {
         order = order === 'asc' ? 'desc' : 'asc';
       }
-      api.exec('sort-rows', { key: cell.id, add: ev.ctrlKey || ev.metaKey, order });
+      api.exec('sort-rows', {
+        key: cell.id,
+        add: ev.ctrlKey || ev.metaKey,
+        order,
+      });
     },
-    [api, cell.id, cell.filter, column.sort, sortMark?.order],
+    [api, cell.id, cell.filter, column.sort, sortMark?.order, showColumnIcon],
   );
 
   const collapse = useCallback(
@@ -210,11 +226,12 @@ export default function HeaderCell(props) {
   useEffect(() => {
     const node = gripRef.current;
     if (!node) return;
-    const cleanup = resize(node, { down, move, up });
+    const cleanup = resize(node, { down, move, up, target: 'column' });
     return () => {
       if (typeof cleanup === 'function') cleanup();
+      else cleanup?.destroy?.();
     };
-  }, [down, move, up, resize]);
+  }, [down, move, up]);
 
   if (isCollapsed) {
     if (showCollapsedContent) {
@@ -306,7 +323,6 @@ export default function HeaderCell(props) {
           className="wx-RsQD74qC wx-grip"
           role="presentation"
           ref={gripRef}
-          onClick={(ev) => ev.stopPropagation()}
         >
           <div></div>
         </div>
@@ -324,6 +340,15 @@ export default function HeaderCell(props) {
               ></i>
             </>
           ) : null}
+        </div>
+      ) : null}
+
+      {lastRow && showColumnIcon ? (
+        <div
+          className="wx-RsQD74qC wx-action"
+          data-column-id={setID(column.id)}
+        >
+          <i className="wx-RsQD74qC wxi-dots-v"></i>
         </div>
       ) : null}
     </div>

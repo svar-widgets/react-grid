@@ -147,6 +147,18 @@
   align-items: center;
 }
 
+.wx-sort.wx-RsQD74qC + .wx-action {
+  margin-left: 4px;
+}
+
+.wx-action.wx-RsQD74qC {
+  height: 100%;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
 .wx-order.wx-RsQD74qC {
   width: 16px;
   height: 16px;

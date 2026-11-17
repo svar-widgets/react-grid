@@ -9,7 +9,7 @@ export default function ColorEditor(props) {
   const onApply = props.onApply ?? props.onapply;
   const onCancel = props.onCancel ?? props.oncancel;
 
-  const [value] = useState(editor.value);
+  const value = editor.value;
 
   function updateValue({ value, input }) {
     if (input) onApply(value);

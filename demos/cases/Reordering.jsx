@@ -6,7 +6,7 @@ const Reordering = () => {
   const rows = 100;
   const cols = 20;
 
-  const data = useMemo(() => repeatData(rows, cols), [rows, cols]);
+  const data = useMemo(() => repeatData(rows), [rows]);
 
   const columns = useMemo(() => repeatColumns(cols), [cols]);
 

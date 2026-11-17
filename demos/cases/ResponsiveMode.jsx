@@ -111,11 +111,7 @@ export default function ResponsiveMode() {
       <h4>
         DataGrid can have different settings for different container width
       </h4>
-      <Button
-        type="primary"
-        className="wx-TCEks3sn btn-change-width"
-        onClick={() => setIndex(next)}
-      >
+      <Button type="primary" onClick={() => setIndex(next)}>
         Change width to {widths[next]}
       </Button>
 

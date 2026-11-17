@@ -1,7 +1,7 @@
 import {
   useState,
   useMemo,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useCallback,
   useContext,
@@ -15,11 +15,11 @@ import { en } from '@svar-ui/grid-locales';
 
 // stores
 import { EventBusRouter } from '@svar-ui/lib-state';
-import { DataStore } from '@svar-ui/grid-store';
+import { DataStore, isCommunity } from '@svar-ui/grid-store';
 
 // context
 import { context } from '@svar-ui/react-core';
-import StoreContext from '../context';
+import StoreContext, { columnMenu as columnMenuContext } from '../context';
 
 // svelte store factory (used by DataStore)
 import { writable } from '@svar-ui/lib-react';
@@ -61,10 +61,13 @@ const Grid = forwardRef(function Grid(
     undo = false,
     hotkeys = null,
     filterValues,
+    resizeRow = false,
     ...restProps
   },
   ref,
 ) {
+  const resizeRowProp = resizeRow && !isCommunity();
+
   // keep latest rest props for event routing
   const restPropsRef = useRef();
   restPropsRef.current = restProps;
@@ -116,7 +119,7 @@ const Grid = forwardRef(function Grid(
       const autoCols = [];
 
       for (let key in test) {
-        if (key !== 'id' && key[0] !== '$') {
+        if (key !== 'id' && key !== 'rowHeight' && key[0] !== '$') {
           let col = {
             id: key,
             header: key[0].toUpperCase() + key.slice(1),
@@ -134,6 +137,20 @@ const Grid = forwardRef(function Grid(
 
     return (responsiveConfig && responsiveConfig.columns) ?? columns;
   }, [autoConfig, columns, data, responsiveConfig]);
+
+  const columnMenuStore = useContext(columnMenuContext);
+
+  const columnsMenuList = useMemo(
+    () =>
+      !columnMenuStore
+        ? {}
+        : columnMenuStore.menuColumns === null
+          ? Object.fromEntries(
+              finalColumns?.map((col) => [col.id, true]) ?? [],
+            )
+          : columnMenuStore.menuColumns,
+    [columnMenuStore, finalColumns],
+  );
 
   const finalSizes = useMemo(
     () => (responsiveConfig && responsiveConfig.sizes) ?? sizes,
@@ -165,7 +182,7 @@ const Grid = forwardRef(function Grid(
   const _skin = useContext(context.theme);
 
   const initOnceRef = useRef(0);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!initOnceRef.current) {
       if (init) init(api);
     } else {
@@ -173,6 +190,7 @@ const Grid = forwardRef(function Grid(
       dataStore.init({
         data,
         columns: finalColumns,
+        menuColumns: columnsMenuList,
         split: split || prev.split,
         sizes: finalSizes || prev.sizes,
         selectedRows: selectedRows || prev.selectedRows,
@@ -191,6 +209,7 @@ const Grid = forwardRef(function Grid(
     dataStore,
     data,
     finalColumns,
+    columnsMenuList,
     split,
     finalSizes,
     selectedRows,
@@ -210,6 +229,7 @@ const Grid = forwardRef(function Grid(
     dataStore.init({
       data,
       columns: finalColumns,
+      menuColumns: columnsMenuList,
       split: split || { left: 0 },
       sizes: finalSizes || {},
       selectedRows: selectedRows || [],
@@ -252,6 +272,7 @@ const Grid = forwardRef(function Grid(
           responsiveLevel={responsiveLevel}
           resize={resize}
           hotkeys={hotkeys}
+          resizeRow={resizeRowProp}
         />
       </Locale>
     </StoreContext.Provider>

@@ -5,10 +5,14 @@ import type {
   ForwardRefExoticComponent,
   RefAttributes,
 } from 'react';
-import { ContextMenu as BaseContextMenu } from '@svar-ui/react-menu';
+import {
+  ContextMenu as BaseContextMenu,
+  ActionMenu as BaseActionMenu,
+} from '@svar-ui/react-menu';
 import { Toolbar as BaseToolbar } from '@svar-ui/react-toolbar';
 import { Tooltip as BaseTooltip } from '@svar-ui/react-core';
 
+import type { TID } from '@svar-ui/lib-state';
 import type {
   IColumn,
   IRow,
@@ -24,38 +28,49 @@ import type {
 
 export * from '@svar-ui/grid-store';
 
+// the action that custom cells and editors send up through onAction
+export interface ICellAction {
+  action?: any;
+  data?: { [key: string]: any };
+}
+
 export interface IColumnEditorConfig extends IColumnEditor {
   config?: IColumnEditor['config'] & {
     cell?: FC<{
       data: any;
-      onaction: (ev: { action?: any; data?: { [key: string]: any } }) => void;
+      onAction: (ev: ICellAction) => void;
     }>;
   };
 }
 
+// returns the editor for the cell, or null when the cell is not editable
 export type TEditorHandlerConfig = (
   row?: IRow,
   column?: IColumn,
 ) => TEditorType | IColumnEditorConfig | null;
 
+// API shared with inner components and custom cells through the "grid-store" context
 export type IInnerApi = Pick<
   IApi,
   'exec' | 'getState' | 'getReactiveState' | 'getRow'
 >;
 
+// the columns that reach cells always have an id
+type TCellColumn = IColumn & { id: TID };
+
 export interface ICellProps {
   api: IInnerApi;
   row: IRow;
-  column: IColumn;
-  onaction: (ev: { action?: any; data?: { [key: string]: any } }) => void;
+  column: TCellColumn;
+  onAction: (ev: ICellAction) => void;
 }
 
 export interface IHeaderCellProps {
   api: IInnerApi;
   row: number;
-  column: IColumn;
+  column: TCellColumn;
   cell: Omit<IHeaderCell, 'cell'>;
-  onaction: (ev: { action?: any; data?: { [key: string]: any } }) => void;
+  onAction: (ev: ICellAction) => void;
 }
 
 export interface IHeaderCellConfig extends IHeaderCell {
@@ -100,6 +115,7 @@ export declare const Grid: ForwardRefExoticComponent<
 
     overlay?: string | FC;
     columns: IColumnConfig[];
+    resizeRow?: boolean;
     hotkeys?:
       | false
       | { [key: string]: ((e?: KeyboardEvent) => void) | boolean };
@@ -113,6 +129,13 @@ export declare const HeaderMenu: FC<{
   api?: IApi;
   children?: ReactNode;
 }>;
+
+export declare const ColumnMenu: FC<
+  ComponentProps<typeof BaseActionMenu> & {
+    api?: IApi;
+    columns?: { [key: string]: boolean } | null;
+  }
+>;
 
 export declare const ContextMenu: FC<
   ComponentProps<typeof BaseContextMenu> & {
@@ -153,15 +176,19 @@ export declare const WillowDark: FC<{
   children?: ReactNode;
 }>;
 
+// props the grid passes to inline editors, the built-in ones and registered ones
+export interface IInlineEditorProps {
+  editor: TEditorConfig;
+  onSave: (ignoreFocus?: boolean) => void;
+  // any truthy value, the click event included, keeps the focus off the cell
+  onCancel: (ignoreFocus?: boolean | Event) => void;
+  onApply: (value: any) => void;
+  onAction: (ev: ICellAction) => void;
+}
+
 export declare function registerInlineEditor(
   type: string,
-  component: FC<{
-    editor: TEditorConfig;
-    onsave?: (ignoreFocus: boolean) => void;
-    oncancel?: () => void;
-    onapply?: (value: any) => void;
-    onaction?: (ev: { action: string; data?: { [key: string]: any } }) => void;
-  }>,
+  component: FC<IInlineEditorProps>,
 ): void;
 
 /* get component events from store actions*/
@@ -171,10 +198,8 @@ type RemoveHyphen<S extends string> = S extends `${infer Head}-${infer Tail}`
 
 type EventName<K extends string> = `on${RemoveHyphen<K>}`;
 
-export type GridActions<TMethodsConfig extends Record<string, any>> = {
-  [K in keyof TMethodsConfig as EventName<K & string>]?: (
-    ev: TMethodsConfig[K],
-  ) => void;
+export type GridActions<T extends Record<string, any> = TMethodsConfig> = {
+  [K in keyof T as EventName<K & string>]?: (ev: T[K]) => void;
 } & {
-  [key: `on${string}`]: (ev?: any) => void;
+  [key: `on${string}`]: ((ev?: any) => void) | undefined;
 };

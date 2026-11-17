@@ -23,7 +23,6 @@ export default function FiltersCustomHandler() {
         id: 'lastName',
         header: ['Last Name', { filter: 'text' }],
         footer: 'Last Name',
-        filter: { type: 'text' },
       },
       {
         id: 'email',

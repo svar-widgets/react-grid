@@ -10,7 +10,7 @@ export default function Print(props) {
   const api = useContext(storeContext);
   const { _skin: skin, _columns: columns } = api.getState();
 
-  const grids = useMemo(() => getPrintColumns(columns, config), []);
+  const grids = useMemo(() => getPrintColumns(columns, config), [columns, config]);
   const nodeRef = useRef(null);
 
   useEffect(() => {
