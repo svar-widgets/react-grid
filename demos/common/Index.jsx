@@ -80,7 +80,7 @@ function DemoExplorerContent({
     setShow(!show);
   };
 
-  const SkinComponent = skins.find((s) => s.id === skin).Component;
+  const skinComponents = skins.find((s) => s.id === skin).components;
 
   return (
     <div
@@ -213,9 +213,12 @@ function DemoExplorerContent({
             data-wx-portal-root="true"
           >
             <Globals>
-              <SkinComponent>
-              <Router skin={skin} onRouteChange={handleRouteChange} />
-               </SkinComponent>
+              {skinComponents.reduceRight(
+                (content, SkinComponent, i) => (
+                  <SkinComponent key={i}>{content}</SkinComponent>
+                ),
+                <Router skin={skin} onRouteChange={handleRouteChange} />,
+              )}
             </Globals>
           </div>
         </div>

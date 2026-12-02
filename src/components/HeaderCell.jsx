@@ -87,9 +87,13 @@ export default function HeaderCell(props) {
   const collapse = useCallback(
     (ev) => {
       if (ev) ev.stopPropagation();
-      api.exec('collapse-column', { id: cell.id, row });
+      let source = 0;
+      for (let i = 0; i < row; i++) {
+        if (!column.header?.[i]?._hidden) source++;
+      }
+      api.exec('collapse-column', { id: cell.id, row: source });
     },
-    [api, cell.id, row],
+    [api, cell.id, row, column],
   );
 
   const toggleCollapseColumn = useCallback(
@@ -211,7 +215,9 @@ export default function HeaderCell(props) {
     );
   }, [cell]);
 
-  const collapsedClassName = `wx-cell ${css} ${cell.css || ''} wx-collapsed`;
+  const collapsedClassName = `wx-cell ${css} ${cell.css || ''} wx-collapsed${
+    column.fixed && column.fixed.right ? ' wx-fixed-right' : ''
+  }`;
   const normalClassName = [
     'wx-cell',
     css,
@@ -328,7 +334,7 @@ export default function HeaderCell(props) {
         </div>
       ) : null}
 
-      {sortRow ? (
+      {sortRow && (column.sort || sortMark) ? (
         <div className="wx-RsQD74qC wx-sort">
           {sortMark ? (
             <>

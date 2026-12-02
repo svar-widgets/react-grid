@@ -66,6 +66,16 @@ function Combo({ editor, onAction, onSave, onApply, onCancel }) {
     [onApply, onSave],
   );
 
+  const cancelDropdown = useCallback(
+    (ev) => {
+      const target = ev?.target;
+      if (target?.closest?.('.wx-cell.wx-editor'))
+        return;
+      onCancel(true);
+    },
+    [onCancel],
+  );
+
   return (
     <>
       <input
@@ -82,7 +92,7 @@ function Combo({ editor, onAction, onSave, onApply, onCancel }) {
         onReady={ready}
         onSelect={updateValue}
         {...dropdownOptions}
-        onCancel={() => onCancel(true)}
+        onCancel={cancelDropdown}
       >
         {({ option }) => {
           if (template) {

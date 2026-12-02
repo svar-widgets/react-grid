@@ -43,6 +43,11 @@ function RowGrip({ config }) {
   );
 }
 
+function inEditor(ev) {
+  const target = ev.target;
+  return !!target?.closest?.('.wx-cell.wx-editor');
+}
+
 function Layout(props) {
   const {
     header,
@@ -308,11 +313,13 @@ function Layout(props) {
     );
   }, [clientHeight, headerHeight, footerHeight, hasHScroll, SCROLLSIZE]);
 
+  // cap the collapsed header at the rows, or at the viewport when they overflow
   const bodyContentHeight = useMemo(() => {
-    return footerHeight
-      ? Math.min(bodyClientHeight + 1, visibleRowsHeight - +footer)
-      : visibleRowsHeight;
-  }, [footerHeight, bodyClientHeight, visibleRowsHeight, footer]);
+    return Math.min(
+      bodyClientHeight + 1,
+      visibleRowsHeight - (footerHeight ? 1 : 0),
+    );
+  }, [footerHeight, bodyClientHeight, visibleRowsHeight]);
 
   const visibleRows = useMemo(() => {
     return Math.ceil((visibleRowsHeight || 0) / (defaultRowHeight || 1)) + 1;
@@ -503,6 +510,8 @@ function Layout(props) {
   }, [api]);
 
   const lockSelection = useCallback((ev) => {
+    // mousedown inside an open editor must keep focus on its input
+    if (inEditor(ev)) return;
     if (ev.shiftKey) ev.preventDefault();
     tableNodeRef.current &&
       tableNodeRef.current.focus &&
@@ -515,6 +524,7 @@ function Layout(props) {
 
   const postDragRef = useRef(null);
   const movementYRef = useRef(null);
+  const dragFocusRef = useRef(null);
 
   const selectedRowsRef = useRef(selectedRows);
   useEffect(() => {
@@ -528,12 +538,14 @@ function Layout(props) {
 
   const bodyClickHandlers = useRef({
     dblclick: (rowId, ev) => {
-      const data = { id: rowId, column: locateID(ev, 'data-col-id') };
-      api.exec('open-editor', data);
+      if (inEditor(ev)) return;
+      const column = locateID(ev, 'data-col-id');
+      if (!column) return;
+      api.exec('open-editor', { id: rowId, column });
     },
     click: (rowId, ev) => {
       if (ev.target.closest("input")) return;
-      if (postDragRef.current) return;
+      if (postDragRef.current || inEditor(ev)) return;
       const column = locateID(ev, 'data-col-id');
       const fc = focusCellRef.current;
       if (fc?.row !== rowId || fc?.column !== column)
@@ -691,6 +703,18 @@ function Layout(props) {
 
           movementYRef.current = ev.clientY;
 
+          const active = document.activeElement;
+          if (
+            !dragFocusRef.current &&
+            active?.dataset?.rowId &&
+            tableNodeRef.current.contains(active)
+          ) {
+            dragFocusRef.current = {
+              row: active.dataset.rowId,
+              column: active.dataset.colId,
+            };
+          }
+
           api.exec('move-item', {
             id: from,
             target: to,
@@ -723,6 +747,18 @@ function Layout(props) {
     setDragNode(null);
     movementYRef.current = null;
     resetAutoScroll(context);
+
+    const focus = dragFocusRef.current;
+    dragFocusRef.current = null;
+    if (focus) {
+      // wait for React to commit the reordered rows before restoring focus
+      requestAnimationFrame(() => {
+        const node = tableNodeRef.current;
+        if (!node || node.contains(document.activeElement)) return;
+        const s = `.wx-cell[data-row-id="${focus.row}"][data-col-id="${focus.column}"]`;
+        node.querySelector(s)?.focus();
+      });
+    }
   }
 
   function getScrollSize() {

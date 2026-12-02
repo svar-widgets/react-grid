@@ -24,27 +24,35 @@ export default function Editor({ column, row }) {
     [api],
   );
 
+  // ignoreFocus can be a flag or the click event that closed the editor
   const getCell = useCallback(
-    (ignoreFocus) =>
-      ignoreFocus ? null : { row: editor?.id, column: editor?.column },
-    [editor],
+    (ignoreFocus) => {
+      const current = api.getState().editor;
+      return ignoreFocus || !current
+        ? null
+        : { row: current.id, column: current.column };
+    },
+    [api],
   );
 
   const save = useCallback(
     (ignoreFocus) => {
+      const current = api.getState().editor;
+      if (!current) return;
       const cell = getCell(ignoreFocus);
-      const isSameValue = isSame(getValue(row, column), editor?.value);
+      const isSameValue = isSame(getValue(row, column), current.value);
       closeEditor(isSameValue, cell);
     },
-    [editor, row, column, getCell, closeEditor],
+    [api, row, column, getCell, closeEditor],
   );
 
   const cancel = useCallback(
     (ignoreFocus) => {
+      if (!api.getState().editor) return;
       const cell = getCell(ignoreFocus);
       closeEditor(true, cell);
     },
-    [getCell, closeEditor],
+    [api, getCell, closeEditor],
   );
 
   const updateValue = useCallback(
@@ -116,8 +124,6 @@ export default function Editor({ column, row }) {
       role={role}
       aria-readonly={ariaReadonly}
       tabIndex={-1}
-      onClick={(ev) => ev.stopPropagation()}
-      onDoubleClick={(ev) => ev.stopPropagation()}
       onKeyDown={keyHandler}
     >
       {Component ? (

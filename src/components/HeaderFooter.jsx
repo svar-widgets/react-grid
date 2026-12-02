@@ -33,6 +33,8 @@ function HeaderFooter({
         res.push([]);
         columns.forEach((col, ci) => {
           const cell = { ...col[type][ri] };
+          // center spans can be cut by virtual rendering, they must not hide split right columns
+          if (col.fixed && col.fixed.right === -1) inSpan = 0;
           if (!inSpan) {
             cell.left = left;
             res[ri].push(cell);
@@ -101,6 +103,7 @@ function HeaderFooter({
         >
           {row.map((cell) => {
             const column = getColumn(cell.id);
+            if (!column) return null;
             return type === 'header' ? (
               <HeaderCell
                 key={cell.id}
