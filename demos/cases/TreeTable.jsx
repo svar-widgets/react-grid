@@ -22,7 +22,7 @@ function TreeTable() {
       <div className="wx-ue8z24ft toolbar">
         <Button type="primary" onClick={() => openAll()}>
           Open all
-        </Button>
+        </Button>{' '}
         <Button type="primary" onClick={() => closeAll()}>
           Close all
         </Button>

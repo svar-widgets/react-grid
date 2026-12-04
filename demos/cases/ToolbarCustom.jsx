@@ -26,46 +26,46 @@ items.splice(1, 0, {
 	icon: "wxi-cat",
 });
 
+const columns = [
+	{ id: "id", width: 50 },
+	{
+		id: "firstName",
+		header: "First Name",
+		editor: "text",
+		width: 160,
+	},
+	{
+		id: "lastName",
+		header: "Last Name",
+		editor: "text",
+		width: 160,
+	},
+	{
+		id: "country",
+		header: "Country",
+		editor: "richselect",
+		options: countries,
+		width: 160,
+	},
+	{
+		id: "date",
+		header: "Date",
+		width: 100,
+		editor: "datepicker",
+		template: v => (v ? v.toLocaleDateString() : ""),
+	},
+	{
+		id: "companyName",
+		header: "Description",
+		editor: "textarea",
+		flexgrow: 1,
+	},
+];
+
 export default function ToolbarCustom() {
 	const helpers = useContext(context.helpers);
 	const [api, setApi] = useState(null);
 	const [dataToEdit, setDataToEdit] = useState(null);
-
-	const columns = [
-		{ id: "id", width: 50 },
-		{
-			id: "firstName",
-			header: "First Name",
-			editor: "text",
-			width: 160,
-		},
-		{
-			id: "lastName",
-			header: "Last Name",
-			editor: "text",
-			width: 160,
-		},
-		{
-			id: "country",
-			header: "Country",
-			editor: "richselect",
-			options: countries,
-			width: 160,
-		},
-		{
-			id: "date",
-			header: "Date",
-			width: 100,
-			editor: "datepicker",
-			template: v => (v ? v.toLocaleDateString() : ""),
-		},
-		{
-			id: "companyName",
-			header: "Description",
-			editor: "textarea",
-			flexgrow: 1,
-		},
-	];
 
 	function handleClick(ev) {
 		if (ev.item.id === "my-action") {
@@ -92,13 +92,13 @@ export default function ToolbarCustom() {
 					values={dataToEdit}
 					items={getEditorConfig(columns)}
 					placement="sidebar"
-					onsave={({ values }) => {
+					onSave={({ values }) => {
 						api.exec("update-row", {
 							id: dataToEdit.id,
 							row: values,
 						});
 					}}
-					onaction={() => setDataToEdit(null)}
+					onAction={() => setDataToEdit(null)}
 				/>
 			) : null}
 		</div>

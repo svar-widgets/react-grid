@@ -36,7 +36,7 @@ function MultilineRows() {
       <div className="wx-BSVA8Eaw bar">
         <Button onClick={addRow} type="primary">
           Add row
-        </Button>
+        </Button>{' '}
         <Button onClick={deleteRow}>Delete Row</Button>
       </div>
       <div className="wx-BSVA8Eaw demo">

@@ -113,7 +113,7 @@ function Layout(props) {
 
   // reorder
   const [dragItem, setDragItem] = useState(null);
-  const [dragNode, setDragNode] = useState(null);
+  const dragNodeRef = useRef(null);
 
   const leftColumns = useMemo(() => {
     let cols = [];
@@ -499,13 +499,11 @@ function Layout(props) {
 
   const renderStart = useMemo(() => renderRows.start, [renderRows.start]);
 
-  const scrollPosRef = useRef({ top: scrollTop, left: scrollLeft });
-  scrollPosRef.current = { top: scrollTop, left: scrollLeft };
   const onScroll = useCallback((ev) => {
     const top = ev.target.scrollTop;
     const left = ev.target.scrollLeft;
-    const cur = scrollPosRef.current;
-    if (top !== cur.top || left !== cur.left)
+    const cur = api.getState();
+    if (top !== cur.scrollTop || left !== cur.scrollLeft)
       api.exec('scroll-to', { top, left });
   }, [api]);
 
@@ -577,7 +575,8 @@ function Layout(props) {
     },
   });
 
-  const dragScrollConfig = useMemo(() => {
+  function getDragScrollConfig() {
+    const dragNode = dragNodeRef.current;
     return {
       top: headerHeight,
       bottom: footerHeight,
@@ -590,16 +589,7 @@ function Layout(props) {
           : Math.max(sizes?.rowHeight || 0, 40),
       node: tableNodeRef.current && tableNodeRef.current.firstElementChild,
     };
-  }, [
-    headerHeight,
-    footerHeight,
-    leftColumns.width,
-    hasHScroll,
-    hasVScroll,
-    autoRowHeight,
-    dragNode,
-    sizes,
-  ]);
+  }
 
   function startDrag(ev, context) {
     const { container, sourceNode, from } = context;
@@ -620,7 +610,7 @@ function Layout(props) {
       .querySelectorAll('[tabindex]')
       .forEach((element) => element.setAttribute('tabindex', '-1'));
     container.appendChild(cloned);
-    setDragNode(cloned);
+    dragNodeRef.current = cloned;
 
     const offsetX = (scrollLeft || 0) - renderColumns.d;
     const vScrollSize = hasVScroll ? SCROLLSIZE : 0;
@@ -647,6 +637,8 @@ function Layout(props) {
   function moveDrag(ev, context) {
     const { from } = context;
     const pos = context.pos;
+    const dragNode = dragNodeRef.current;
+    const dragScrollConfig = getDragScrollConfig();
     const box = getOffset(tableNodeRef.current);
 
     pos.x = box.x;
@@ -744,7 +736,7 @@ function Layout(props) {
     }, 1);
 
     setDragItem(null);
-    setDragNode(null);
+    dragNodeRef.current = null;
     movementYRef.current = null;
     resetAutoScroll(context);
 
@@ -836,7 +828,14 @@ function Layout(props) {
     if (dataRows && autoRowHeight) adjustHeight();
   }, [dataRows, autoRowHeight, renderStart]);
 
-  let [focus, setFocus] = useState();
+  let [focus, setFocusState] = useState();
+  const setFocus = useCallback((next) => {
+    setFocusState((prev) =>
+      prev && next && prev.row === next.row && prev.column === next.column
+        ? prev
+        : next,
+    );
+  }, []);
 
   useEffect(() => {
     if (
@@ -861,7 +860,7 @@ function Layout(props) {
         else setFocus(null);
       }
     } else setFocus(null);
-  }, [focusCell]);
+  }, [focusCell, selectState, visibleSelection, dataRows, renderColumns.data]);
 
   // actions effects
   const scrollRef = useRef(null);
@@ -979,7 +978,6 @@ function Layout(props) {
           aria-colcount={renderColumns.data.length}
           aria-rowcount={dataRows.length}
           aria-multiselectable={tree && multiselect ? true : undefined}
-          tabIndex={-1}
         >
           <div
             ref={scrollRef}

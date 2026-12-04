@@ -15,7 +15,7 @@ import './CustomEmbedingActions.css';
 
 export default function CustomEmbedingActions() {
   const helpers = useContext(context.helpers);
-  const [data, setData] = useState(getData().allData);
+  const [data, setData] = useState(getData().data);
   const [api, setApi] = useState(null);
 
   const columns = [

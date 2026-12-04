@@ -5,7 +5,7 @@ export default function StatusCell({ row }) {
 
   return (
     <div className="container wx-Q4PjmCsS">
-      <div className="status {status} wx-Q4PjmCsS">
+      <div className={`status ${status} wx-Q4PjmCsS`}>
         <div className="dot wx-Q4PjmCsS"></div>
         {status}
       </div>

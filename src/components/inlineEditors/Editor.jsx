@@ -35,15 +35,21 @@ export default function Editor({ column, row }) {
     [api],
   );
 
+  // read through a ref: a new save would re-register click-outside listeners,
+  // and the ones registered during a click ignore it
+  const cellRef = useRef(null);
+  cellRef.current = { row, column };
+
   const save = useCallback(
     (ignoreFocus) => {
       const current = api.getState().editor;
       if (!current) return;
+      const { row, column } = cellRef.current;
       const cell = getCell(ignoreFocus);
       const isSameValue = isSame(getValue(row, column), current.value);
       closeEditor(isSameValue, cell);
     },
-    [api, row, column, getCell, closeEditor],
+    [api, getCell, closeEditor],
   );
 
   const cancel = useCallback(

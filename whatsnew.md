@@ -1,3 +1,13 @@
+## 2.7.9
+
+### Fixes
+
+- The first click on a row in the lower half of a scrollable grid scrolls it down a bit
+- A value picked in a combo inline editor isn't always applied
+- Focus moves from elements inside a custom cell to the cell itself
+- The focus ring stays on a cell after Ctrl+click removes it from the selection
+- A click outside doesn't close an inline editor that has moved to another row or column
+
 ## 2.7.8
 
 ### Fixes

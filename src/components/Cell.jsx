@@ -63,10 +63,11 @@ export default function Cell(props) {
   const cellElRef = useRef(null);
 
   useEffect(() => {
-    if (cellElRef.current && focusable) {
+    const cell = cellElRef.current;
+    if (cell && focusable) {
       const needFocus =
         focusCell?.row === row.id && focusCell?.column === column.id;
-      if (needFocus) cellElRef.current.focus();
+      if (needFocus && !cell.contains(document.activeElement)) cell.focus();
     }
   }, [focusCell, focusable, row.id, column.id]);
 

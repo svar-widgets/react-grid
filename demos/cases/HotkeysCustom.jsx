@@ -67,7 +67,7 @@ function HotkeysCustom() {
 			<p>Press ctrl+alt+n to add row, select and press Delete to delete row</p>
 			<div>
 				<Grid
-					data={data.slice(0, 10)}
+					data={data}
 					ref={api}
 					columns={columns}
 					hotkeys={hotkeys}
