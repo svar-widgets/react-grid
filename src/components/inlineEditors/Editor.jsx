@@ -93,13 +93,17 @@ export default function Editor({ column, row }) {
     [column.width, column.flexgrow, column.fixed, column.left, column.right],
   );
 
-  const Component = useMemo(() => {
-    let ed = column.editor;
-    if (typeof ed === 'function') ed = ed(row, column);
-    if (!ed) return null;
-    let type = typeof ed === 'string' ? ed : ed.type;
-    return editors[type];
-  }, [column, row]);
+  // not memoized: an editor handler can depend on data outside of the grid
+  let config = column.editor;
+  if (typeof config === 'function') config = config(row, column);
+  const type = typeof config === 'string' ? config : config?.type;
+  const Component = type ? editors[type] : null;
+
+  useEffect(() => {
+    if (!Component && editor) {
+      api.exec('close-editor', { ignore: true });
+    }
+  }, [api, Component, editor]);
 
   const rootRef = useRef(null);
 

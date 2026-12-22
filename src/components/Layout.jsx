@@ -313,13 +313,17 @@ function Layout(props) {
     );
   }, [clientHeight, headerHeight, footerHeight, hasHScroll, SCROLLSIZE]);
 
+  // a 1px border is one device pixel. Page zoom changes that width, and a full pixel covers the footer line.
+  const devicePixel =
+    typeof window === 'undefined' ? 1 : 1 / (window.devicePixelRatio || 1);
+
   // cap the collapsed header at the rows, or at the viewport when they overflow
   const bodyContentHeight = useMemo(() => {
     return Math.min(
-      bodyClientHeight + 1,
-      visibleRowsHeight - (footerHeight ? 1 : 0),
+      bodyClientHeight + devicePixel,
+      visibleRowsHeight - (footerHeight ? devicePixel : 0),
     );
-  }, [footerHeight, bodyClientHeight, visibleRowsHeight]);
+  }, [footerHeight, bodyClientHeight, visibleRowsHeight, devicePixel]);
 
   const visibleRows = useMemo(() => {
     return Math.ceil((visibleRowsHeight || 0) / (defaultRowHeight || 1)) + 1;

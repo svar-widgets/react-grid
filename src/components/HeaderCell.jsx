@@ -169,13 +169,11 @@ export default function HeaderCell(props) {
     [hasSplit, isCenterColumn, centerBounds],
   );
 
-  const collapsedTextStyle = useMemo(
-    () =>
-      showCollapsedContent
-        ? { top: -bodyHeight / 2, position: 'absolute' }
-        : {},
-    [showCollapsedContent, bodyHeight],
-  );
+  const collapsedTextStyle = useMemo(() => {
+    if (!showCollapsedContent || !(bodyHeight > 0)) return {};
+    const center = (cell.height ?? 0) + bodyHeight / 2;
+    return { top: `${center}px`, maxHeight: `${center}px` };
+  }, [showCollapsedContent, bodyHeight, cell.height]);
 
   const cellStyle = useMemo(
     () => ({

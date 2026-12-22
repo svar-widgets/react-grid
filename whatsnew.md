@@ -1,3 +1,11 @@
+## 2.7.10
+
+### Fixes
+
+- Inline editor stays open when its cell becomes non-editable, hidden or removed
+- Text of a collapsed column overlaps the header above and the footer
+- Focus outline of a collapsed column is partially covered by the footer line
+
 ## 2.7.9
 
 ### Fixes

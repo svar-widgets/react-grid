@@ -15,6 +15,12 @@
   outline-offset: -1px;
 }
 
+/* the bar reaches the footer, so an outline there is covered by the footer line */
+.wx-cell.wx-collapsed.wx-RsQD74qC:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--wx-color-primary);
+}
+
 .wx-print-cell-header {
   display: table-cell;
   position: static;
@@ -190,6 +196,17 @@
 }
 .wx-collapsed.wx-RsQD74qC {
   position: relative;
+  overflow: hidden;
+}
+/* keep the rotated label inside this cell, so it cannot cover the header above or the footer */
+.wx-collapsed.wx-vertical.wx-RsQD74qC .wx-text.wx-RsQD74qC {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  height: auto;
+  max-height: calc(100% - 16px);
+  transform: translate(-50%, -100%) rotate(-180deg);
 }
 .wx-collapse.wx-RsQD74qC i {
   margin-right: 4px;
